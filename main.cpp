@@ -2,6 +2,11 @@
  #include <cmath>
  #include <cstdlib>
  #include <ctime>
+ #define PI 3.1415926
+ // ==================== æ–‡ä»¶åçš„ç»„ç»‡ï¼šæ¯ä¸ªç”¨æˆ·ä¸€å¥—æ•°æ®æ–‡ä»¶ï¼ˆæ‰©å±•éœ€æ±‚ 2/3ï¼‰====================
+ string recordFileOf(const string& user) { return "record_" + user + ".txt"; }   // åšé¢˜è®°å½•
+ string manualFileOf(const string& user) { return "manual_" + user + ".txt"; }   // æ‰‹åŠ¨é¢˜åº“
+ // ==================== å®éªŒä¸‰ï¼šéšæœºç”Ÿæˆä¸€é“é¢˜ç›®ï¼ˆè¿”å›åŸºç±»æŒ‡é’ˆï¼‰====================
  Shape* createRandomShape()
  {
      int t = rand() % 6;
@@ -32,28 +37,30 @@
      if (b >= a) b = a - 1;
      return new Ellipse(a, b);
  }
+ // ==================== å®éªŒäº”ï¼šå‡½æ•°æ¨¡æ¿ï¼ˆéå† vectorï¼‰====================
  template <typename T>
  void printVectorIndex(const vector<T>& v)
  {
-     if (v.size() == 0) { cout << "£¨¿Õ£©" << endl; return; }
+     if (v.size() == 0) { cout << "ï¼ˆç©ºï¼‰" << endl; return; }
      for (int i = 0; i < (int)v.size(); i++)
      {
-         if (i > 0) cout << "¡¢";
-         cout << "µÚ" << i + 1 << "Ìõ";
+         if (i > 0) cout << "ã€";
+         cout << "ç¬¬" << i + 1 << "æ¡";
      }
      cout << endl;
  }
- void saveAllRecord(QuizBank& bank)
+ // ==================== å®éªŒå…­ï¼šæ–‡ä»¶æŒä¹…åŒ–ï¼ˆæŒ‰ç”¨æˆ·åˆ†æ–‡ä»¶ï¼‰====================
+ void saveAllRecord(QuizBank& bank, const string& fileName)
  {
-     ofstream fs("record.txt");
-     if (!fs) { cout << "´ò¿ª record.txt Ê§°Ü£¬±£´æÊ§°Ü¡£" << endl; return; }
+     ofstream fs(fileName.c_str());
+     if (!fs) { cout << "æ‰“å¼€ " << fileName << " å¤±è´¥ï¼Œä¿å­˜å¤±è´¥ã€‚" << endl; return; }
      for (int i = 0; i < bank.getCount(); i++)
          bank.getRecord(i).saveToFile(fs);
      fs.close();
  }
- void loadAllRecord(QuizBank& bank)
+ void loadAllRecord(QuizBank& bank, const string& fileName)
  {
-     ifstream fs("record.txt");
+     ifstream fs(fileName.c_str());
      if (!fs) return;
      while (1)
      {
@@ -63,271 +70,324 @@
      }
      fs.close();
  }
- void doPractice(QuizBank& bank)
+ // ==================== èœå• 1ï¼šå¼€å§‹ç»ƒä¹ ï¼ˆåŠ è®¡æ—¶ï¼Œæ‰©å±•éœ€æ±‚ 4ï¼‰====================
+ void doPractice(QuizBank& bank, UserManager& um, const string& user)
  {
      int n;
-     cout << "ÇëÊäÈë±¾´ÎÒªÁ·Ï°¶àÉÙµÀÌâÄ¿£º";
-     if (!(cin >> n)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
-     if (n <= 0) { cout << "ÌâÄ¿ÊıÁ¿Òª´óÓÚ 0 Å¶£¡" << endl; return; }
-     if (n > 100) { cout << "Ò»´Î×î¶àÁ·Ï° 100 µÀÌâ¡£" << endl; return; }
+     cout << "è¯·è¾“å…¥æœ¬æ¬¡è¦ç»ƒä¹ å¤šå°‘é“é¢˜ç›®ï¼š";
+     if (!(cin >> n)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
+     if (n <= 0) { cout << "é¢˜ç›®æ•°é‡è¦å¤§äº 0 å“¦ï¼" << endl; return; }
+     if (n > 100) { cout << "ä¸€æ¬¡æœ€å¤šç»ƒä¹  100 é“é¢˜ã€‚" << endl; return; }
      int rightCount = 0;
+     double roundTime = 0;                          // æœ¬æ¬¡æ€»ç”¨æ—¶ï¼ˆç§’ï¼‰
      for (int i = 1; i <= n; i++)
      {
-         cout << "\n========== µÚ" << i << "Ìâ ==========" << endl;
+         cout << "\n========== ç¬¬" << i << "é¢˜ ==========" << endl;
+         time_t t0 = time(0);                       // å¼€å§‹è®¡æ—¶
          Shape* p = createRandomShape();
          p->showQuestion();
-         if (p->getType() == "Ô²ĞÎ")
-             cout << "£¨Ô²µÄÃæ»ıÓÃ ¦Ğ¡Á°ë¾¶¡Á°ë¾¶£¬ÖÜ³¤ÓÃ 2¡Á¦Ğ¡Á°ë¾¶£¬¦Ğ È¡ 3.14 ¾Í¿ÉÒÔ£©" << endl;
-         else if (p->getType() == "ÍÖÔ²")
-             cout << "£¨ÍÖÔ²µÄÃæ»ıÓÃ ¦Ğ¡Á³¤°ëÖá¡Á¶Ì°ëÖá£¬ÖÜ³¤ºÍ±ê×¼´ğ°¸¶Ô±ÈÒ»ÏÂ¾ÍĞĞ£©" << endl;
-         else if (p->getType() == "ÌİĞÎ")
-             cout << "£¨ÌİĞÎµÄÃæ»ıÓÃ (ÉÏµ×+ÏÂµ×)¡Á¸ß¡Â2£¬ÖÜ³¤ÊÇËÄÌõ±ßÏà¼Ó£©" << endl;
+         if (p->getType() == "åœ†å½¢")
+             cout << "ï¼ˆåœ†çš„é¢ç§¯ç”¨ Ï€Ã—åŠå¾„Ã—åŠå¾„ï¼Œå‘¨é•¿ç”¨ 2Ã—Ï€Ã—åŠå¾„ï¼ŒÏ€ å– 3.14ï¼‰" << endl;
+         else if (p->getType() == "æ¤­åœ†")
+             cout << "ï¼ˆæ¤­åœ†çš„é¢ç§¯ç”¨ Ï€Ã—é•¿åŠè½´Ã—çŸ­åŠè½´ï¼Œå‘¨é•¿æŒ‰æ ‡å‡†ç­”æ¡ˆå¯¹æ¯”ï¼‰" << endl;
+         else if (p->getType() == "æ¢¯å½¢")
+             cout << "ï¼ˆæ¢¯å½¢é¢ç§¯ç”¨ (ä¸Šåº•+ä¸‹åº•)Ã—é«˜Ã·2ï¼Œå‘¨é•¿æ˜¯å››æ¡è¾¹ç›¸åŠ ï¼‰" << endl;
          double inArea, inPeri;
-         cout << "ÇëÊäÈëÄãËã³öµÄÃæ»ı£º";
+         cout << "è¯·è¾“å…¥ä½ ç®—å‡ºçš„é¢ç§¯ï¼š";
          if (!(cin >> inArea)) { cin.clear(); cin.ignore(1000, '\n'); inArea = -1; }
-         cout << "ÇëÊäÈëÄãËã³öµÄÖÜ³¤£º";
+         cout << "è¯·è¾“å…¥ä½ ç®—å‡ºçš„å‘¨é•¿ï¼š";
          if (!(cin >> inPeri)) { cin.clear(); cin.ignore(1000, '\n'); inPeri = -1; }
+         time_t t1 = time(0);                       // ç»“æŸè®¡æ—¶
+         double used = (double)(t1 - t0);
+         if (used < 1) used = 1;                    // è‡³å°‘è®° 1 ç§’ï¼Œé¿å…æ’è¡Œæ¦œå…¨æ˜¯ 0
+         roundTime += used;
          bool aOk = bank.judgeArea(p, inArea);
          bool pOk = bank.judgePeri(p, inPeri);
-         if (aOk && pOk) { cout << "Ì«°ôÀ²£¡ÕâÒ»Ìâ´ğ¶Ô¿©£¡" << endl; rightCount++; }
+         if (aOk && pOk) { cout << "å¤ªæ£’å•¦ï¼è¿™ä¸€é¢˜ç­”å¯¹å’¯ï¼" << endl; rightCount++; }
          else
          {
-             cout << "´ğ´íÀ²£¡";
-             if (!aOk) cout << "Ãæ»ı²»¶Ô£¬";
-             if (!pOk) cout << "ÖÜ³¤²»¶Ô£¬";
-             cout << "ÕıÈ·´ğ°¸£ºÃæ»ı " << p->getArea()
-                  << "£¬ÖÜ³¤ " << p->getPerimeter() << endl;
+             cout << "ç­”é”™å•¦ï¼";
+             if (!aOk) cout << "é¢ç§¯ä¸å¯¹ï¼Œ";
+             if (!pOk) cout << "å‘¨é•¿ä¸å¯¹ï¼Œ";
+             cout << "æ­£ç¡®ç­”æ¡ˆï¼šé¢ç§¯ " << p->getArea()
+                  << "ï¼Œå‘¨é•¿ " << p->getPerimeter() << endl;
          }
-         Record r(p, inArea, inPeri, aOk, pOk);
+         cout << "æœ¬é¢˜ç”¨æ—¶ï¼š" << used << " ç§’" << endl;
+         Record r(p, inArea, inPeri, aOk, pOk, used);   // è®°å½•é‡Œå¸¦ä¸Šç”¨æ—¶
          bank.addRecord(r);
          delete p;
-         saveAllRecord(bank);
+         saveAllRecord(bank, recordFileOf(user));       // æ¯é¢˜ç«‹å³å†™ç›˜
      }
-     cout << "\n=== ±¾´ÎÁ·Ï°³É¼¨»ã×Ü ===" << endl;
-     cout << "Ò»¹² " << n << " Ìâ£¬´ğ¶Ô " << rightCount << " Ìâ£¬´ğ´í " << n - rightCount << " Ìâ" << endl;
-     cout << "ÕıÈ·ÂÊ£º" << (int)(100.0 * rightCount / n) << " %" << endl;
+     cout << "\n=== æœ¬æ¬¡ç»ƒä¹ æˆç»©æ±‡æ€» ===" << endl;
+     cout << "ä¸€å…± " << n << " é¢˜ï¼Œç­”å¯¹ " << rightCount << " é¢˜ï¼Œç­”é”™ " << n - rightCount << " é¢˜" << endl;
+     cout << "æ­£ç¡®ç‡ï¼š" << (int)(100.0 * rightCount / n) << " %" << endl;
+     cout << "æœ¬æ¬¡ç”¨æ—¶ï¼š" << roundTime << " ç§’ï¼Œå¹³å‡æ¯é¢˜ " << roundTime / n << " ç§’" << endl;
+     um.addPractice(user, n, rightCount, roundTime);   // ç´¯åŠ åˆ°ç”¨æˆ·ç»Ÿè®¡å¹¶å†™ users.txt
  }
- void doAddManual(QuizBank& bank)
+ // ==================== èœå• 2ï¼šæ·»åŠ è‡ªå®šä¹‰é¢˜ç›® ====================
+ void doAddManual(QuizBank& bank, const string& user)
  {
-     cout << "ÇëÑ¡ÔñÌâĞÍ£º1Èı½ÇĞÎ 2³¤·½ĞÎ 3Õı·½ĞÎ 4Ô²ĞÎ 5ÌİĞÎ 6ÍÖÔ² £º";
+     cout << "è¯·é€‰æ‹©é¢˜å‹ï¼š1ä¸‰è§’å½¢ 2é•¿æ–¹å½¢ 3æ­£æ–¹å½¢ 4åœ†å½¢ 5æ¢¯å½¢ 6æ¤­åœ† ï¼š";
      int t;
-     if (!(cin >> t)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
+     if (!(cin >> t)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
      Shape* p = 0;
      if (t == 1)
      {
          double x, y, z;
-         cout << "ÇëÊäÈëÈıÌõ±ß£¨ÓÃ¿Õ¸ñ¸ô¿ª£©£º";
+         cout << "è¯·è¾“å…¥ä¸‰æ¡è¾¹ï¼ˆç”¨ç©ºæ ¼éš”å¼€ï¼‰ï¼š";
          cin >> x >> y >> z;
-         cout << "Èı½ÇĞÎÀàĞÍ£º" << Triangle(x, y, z).getTriangleType() << endl;
+         cout << "ä¸‰è§’å½¢ç±»å‹ï¼š" << Triangle(x, y, z).getTriangleType() << endl;
          p = new Triangle(x, y, z);
      }
-     else if (t == 2)
-     {
-         double w, h;
-         cout << "ÇëÊäÈë¿íºÍ¸ß£º";
-         cin >> w >> h;
-         p = new Rectangle(w, h);
-     }
-     else if (t == 3)
-     {
-         double s;
-         cout << "ÇëÊäÈë±ß³¤£º";
-         cin >> s;
-         p = new Square(s);
-     }
-     else if (t == 4)
-     {
-         double r;
-         cout << "ÇëÊäÈë°ë¾¶£º";
-         cin >> r;
-         p = new Circle(r);
-     }
+     else if (t == 2) { double w, h; cout << "è¯·è¾“å…¥å®½å’Œé«˜ï¼š"; cin >> w >> h; p = new Rectangle(w, h); }
+     else if (t == 3) { double s; cout << "è¯·è¾“å…¥è¾¹é•¿ï¼š"; cin >> s; p = new Square(s); }
+     else if (t == 4) { double r; cout << "è¯·è¾“å…¥åŠå¾„ï¼š"; cin >> r; p = new Circle(r); }
      else if (t == 5)
      {
          double u, d, hh, l, ri;
-         cout << "ÇëÊäÈëÉÏµ× ÏÂµ× ¸ß ×óÑü ÓÒÑü£º";
+         cout << "è¯·è¾“å…¥ä¸Šåº• ä¸‹åº• é«˜ å·¦è…° å³è…°ï¼š";
          cin >> u >> d >> hh >> l >> ri;
          p = new Trapezoid(u, d, hh, l, ri);
      }
-     else if (t == 6)
-     {
-         double a, b;
-         cout << "ÇëÊäÈë³¤°ëÖáºÍ¶Ì°ëÖá£º";
-         cin >> a >> b;
-         p = new Ellipse(a, b);
-     }
-     else { cout << "ÌâĞÍÊäÈëÎŞĞ§¡£" << endl; return; }
+     else if (t == 6) { double a, b; cout << "è¯·è¾“å…¥é•¿åŠè½´å’ŒçŸ­åŠè½´ï¼š"; cin >> a >> b; p = new Ellipse(a, b); }
+     else { cout << "é¢˜å‹è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
      int id = bank.addManualQuestion(p);
      delete p;
-     bank.saveManualToFile("manual.txt");
-     cout << "ÒÑÌí¼Óµ½ÊÖ¶¯Ìâ¿â£¬±àºÅÎª " << id << "¡£" << endl;
+     bank.saveManualToFile(manualFileOf(user));
+     cout << "å·²æ·»åŠ åˆ°æ‰‹åŠ¨é¢˜åº“ï¼Œç¼–å·ä¸º " << id << "ã€‚" << endl;
  }
- void doRemove(QuizBank& bank)
+ // ==================== èœå• 3ï¼šåˆ é™¤ ====================
+ void doRemove(QuizBank& bank, const string& user)
  {
-     cout << "É¾³ı·¶Î§£º1.ÊÖ¶¯Ìâ¿â(°´±àºÅ) 2.×÷´ğ¼ÇÂ¼(°´±àºÅ) £º";
+     cout << "åˆ é™¤èŒƒå›´ï¼š1.æ‰‹åŠ¨é¢˜åº“(æŒ‰ç¼–å·) 2.ä½œç­”è®°å½•(æŒ‰ç¼–å·) ï¼š";
      int kind;
-     if (!(cin >> kind)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
+     if (!(cin >> kind)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
      if (kind == 1)
      {
          bank.showManualAll();
          if (bank.getManualCount() == 0) return;
          int idx;
-         cout << "ÇëÊäÈëÒªÉ¾³ıµÄÌâÄ¿±àºÅ£¨1-" << bank.getManualCount() << "£©£º";
-         if (!(cin >> idx)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
-         if (bank.removeManualQuestion(idx - 1))
-         {
-             bank.saveManualToFile("manual.txt");
-             cout << "É¾³ı³É¹¦¡£" << endl;
-         }
-         else cout << "±àºÅ²»ºÏ·¨£¬É¾³ıÊ§°Ü¡£" << endl;
+         cout << "è¯·è¾“å…¥è¦åˆ é™¤çš„é¢˜ç›®ç¼–å·ï¼ˆ1-" << bank.getManualCount() << "ï¼‰ï¼š";
+         if (!(cin >> idx)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
+         if (bank.removeManualQuestion(idx - 1)) { bank.saveManualToFile(manualFileOf(user)); cout << "åˆ é™¤æˆåŠŸã€‚" << endl; }
+         else cout << "ç¼–å·ä¸åˆæ³•ï¼Œåˆ é™¤å¤±è´¥ã€‚" << endl;
      }
      else if (kind == 2)
      {
-         if (bank.getCount() == 0) { cout << "×÷´ğ¼ÇÂ¼Îª¿Õ¡£" << endl; return; }
+         if (bank.getCount() == 0) { cout << "ä½œç­”è®°å½•ä¸ºç©ºã€‚" << endl; return; }
          bank.showAll();
          int id;
-         cout << "ÇëÊäÈëÒªÉ¾³ıµÄ¼ÇÂ¼±àºÅ£¨1-" << bank.getCount() << "£©£º";
-         if (!(cin >> id)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
+         cout << "è¯·è¾“å…¥è¦åˆ é™¤çš„è®°å½•ç¼–å·ï¼ˆ1-" << bank.getCount() << "ï¼‰ï¼š";
+         if (!(cin >> id)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
          if (bank.removeRecord(id - 1))
          {
-             cout << "É¾³ı³É¹¦£¬Ê£Óà " << bank.getCount() << " Ìõ¼ÇÂ¼¡£" << endl;
-             saveAllRecord(bank);
+             cout << "åˆ é™¤æˆåŠŸï¼Œå‰©ä½™ " << bank.getCount() << " æ¡è®°å½•ã€‚" << endl;
+             saveAllRecord(bank, recordFileOf(user));
          }
-         else cout << "±àºÅ²»ºÏ·¨£¬É¾³ıÊ§°Ü¡£" << endl;
+         else cout << "ç¼–å·ä¸åˆæ³•ï¼Œåˆ é™¤å¤±è´¥ã€‚" << endl;
      }
-     else cout << "·¶Î§ÊäÈëÎŞĞ§¡£" << endl;
+     else cout << "èŒƒå›´è¾“å…¥æ— æ•ˆã€‚" << endl;
  }
+ // ==================== èœå• 4ï¼šæŸ¥æ‰¾ ====================
  void doFind(QuizBank& bank)
  {
-     cout << "²éÕÒ·¶Î§£º1.ÊÖ¶¯Ìâ¿â(°´±àºÅ) 2.×÷´ğ¼ÇÂ¼(°´±àºÅ) 3.×÷´ğ¼ÇÂ¼(°´Í¼ĞÎÀàĞÍ) £º";
+     cout << "æŸ¥æ‰¾èŒƒå›´ï¼š1.æ‰‹åŠ¨é¢˜åº“(æŒ‰ç¼–å·) 2.ä½œç­”è®°å½•(æŒ‰ç¼–å·) 3.ä½œç­”è®°å½•(æŒ‰å›¾å½¢ç±»å‹) ï¼š";
      int kind;
-     if (!(cin >> kind)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
+     if (!(cin >> kind)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
      if (kind == 1)
      {
-         if (bank.getManualCount() == 0) { cout << "ÊÖ¶¯Ìâ¿âÎª¿Õ¡£" << endl; return; }
+         if (bank.getManualCount() == 0) { cout << "æ‰‹åŠ¨é¢˜åº“ä¸ºç©ºã€‚" << endl; return; }
          int idx;
-         cout << "ÇëÊäÈëÊÖ¶¯Ìâ¿âÖĞµÄ±àºÅ£¨1-" << bank.getManualCount() << "£©£º";
-         if (!(cin >> idx)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
-         if (!bank.findManualQuestion(idx - 1)) cout << "±àºÅ²»ºÏ·¨£¬²éÕÒÊ§°Ü¡£" << endl;
+         cout << "è¯·è¾“å…¥æ‰‹åŠ¨é¢˜åº“ä¸­çš„ç¼–å·ï¼ˆ1-" << bank.getManualCount() << "ï¼‰ï¼š";
+         if (!(cin >> idx)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
+         if (!bank.findManualQuestion(idx - 1)) cout << "ç¼–å·ä¸åˆæ³•ï¼ŒæŸ¥æ‰¾å¤±è´¥ã€‚" << endl;
      }
      else if (kind == 2)
      {
-         if (bank.getCount() == 0) { cout << "×÷´ğ¼ÇÂ¼Îª¿Õ¡£" << endl; return; }
+         if (bank.getCount() == 0) { cout << "ä½œç­”è®°å½•ä¸ºç©ºã€‚" << endl; return; }
          int id;
-         cout << "ÇëÊäÈë×÷´ğ¼ÇÂ¼±àºÅ£¨1-" << bank.getCount() << "£©£º";
-         if (!(cin >> id)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; return; }
+         cout << "è¯·è¾“å…¥ä½œç­”è®°å½•ç¼–å·ï¼ˆ1-" << bank.getCount() << "ï¼‰ï¼š";
+         if (!(cin >> id)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
          bank.findById(id);
      }
      else if (kind == 3)
      {
-         if (bank.getCount() == 0) { cout << "×÷´ğ¼ÇÂ¼Îª¿Õ¡£" << endl; return; }
+         if (bank.getCount() == 0) { cout << "ä½œç­”è®°å½•ä¸ºç©ºã€‚" << endl; return; }
          string type;
-         cout << "ÇëÊäÈëÍ¼ĞÎÀàĞÍ£¨Èı½ÇĞÎ/³¤·½ĞÎ/Õı·½ĞÎ/Ô²ĞÎ/ÌİĞÎ/ÍÖÔ²£©£º";
+         cout << "è¯·è¾“å…¥å›¾å½¢ç±»å‹ï¼ˆä¸‰è§’å½¢/é•¿æ–¹å½¢/æ­£æ–¹å½¢/åœ†å½¢/æ¢¯å½¢/æ¤­åœ†ï¼‰ï¼š";
          cin >> type;
          bank.findByType(type);
      }
-     else cout << "·¶Î§ÊäÈëÎŞĞ§¡£" << endl;
+     else cout << "èŒƒå›´è¾“å…¥æ— æ•ˆã€‚" << endl;
  }
+ // ==================== èœå• 6ï¼šåˆ†æ•°ç»Ÿè®¡ï¼ˆå«ç”¨æ—¶ï¼‰====================
  void doStat(QuizBank& bank)
  {
-     cout << "\n===== ·ÖÊıÍ³¼Æ =====" << endl;
-     cout << "×ö¹ıµÄÌâÄ¿×ÜÊı£º" << bank.getCount() << " Ìâ" << endl;
-     cout << "´ğ¶Ô£º" << bank.getRightCount() << " Ìâ" << endl;
-     cout << "´ğ´í£¨´íÌâ£©£º" << bank.getWrongCount() << " Ìâ" << endl;
+     cout << "\n===== åˆ†æ•°ç»Ÿè®¡ =====" << endl;
+     cout << "åšè¿‡çš„é¢˜ç›®æ€»æ•°ï¼š" << bank.getCount() << " é¢˜" << endl;
+     cout << "ç­”å¯¹ï¼š" << bank.getRightCount() << " é¢˜" << endl;
+     cout << "ç­”é”™ï¼ˆé”™é¢˜ï¼‰ï¼š" << bank.getWrongCount() << " é¢˜" << endl;
      if (bank.getCount() > 0)
-         cout << "ÕıÈ·ÂÊ£º" << (int)(100.0 * bank.getRightCount() / bank.getCount()) << " %" << endl;
-     cout << "Æ½¾ù·Ö£º" << bank.getAverage() << "£¨Âú·Ö 1 ·Ö/Ìâ£©" << endl;
+         cout << "æ­£ç¡®ç‡ï¼š" << (int)(100.0 * bank.getRightCount() / bank.getCount()) << " %" << endl;
+     cout << "å¹³å‡åˆ†ï¼š" << bank.getAverage() << "ï¼ˆæ»¡åˆ† 1 åˆ†/é¢˜ï¼‰" << endl;
+     cout << "ç´¯è®¡ç”¨æ—¶ï¼š" << bank.getTotalTime() << " ç§’" << endl;
  }
+ // ==================== èœå• 7ï¼šå›çœ‹æœ¬æ¬¡ ====================
  void doShowThisRound(QuizBank& bank, int startIdx)
  {
-     if (bank.getCount() <= startIdx) { cout << "±¾´Î»¹Ã»ÓĞ×÷´ğ¼ÇÂ¼¡£" << endl; return; }
-     cout << "±¾´Î×÷´ğ¼ÇÂ¼£¨¹² " << bank.getCount() - startIdx << " Ìõ£©£º" << endl;
+     if (bank.getCount() <= startIdx) { cout << "æœ¬æ¬¡è¿˜æ²¡æœ‰ä½œç­”è®°å½•ã€‚" << endl; return; }
+     cout << "æœ¬æ¬¡ä½œç­”è®°å½•ï¼ˆå…± " << bank.getCount() - startIdx << " æ¡ï¼‰ï¼š" << endl;
      for (int i = startIdx; i < bank.getCount(); i++)
      {
-         cout << "µÚ" << i - startIdx + 1 << "Ìâ ";
+         cout << "ç¬¬" << i - startIdx + 1 << "é¢˜ ";
          bank.getRecord(i).showRecord();
      }
      printVectorIndex(bank.getList());
  }
+ // ==================== èœå• 8ï¼šé€é¢˜æµè§ˆï¼ˆä¸Šä¸€é¢˜/ä¸‹ä¸€é¢˜ï¼‰====================
  void doBrowse(QuizBank& bank)
  {
-     if (bank.getCount() == 0) { cout << "»¹Ã»ÓĞ×ö¹ıÌâÄ¿£¬ÏÈÈ¥Á·Ï°°É£¡" << endl; return; }
+     if (bank.getCount() == 0) { cout << "è¿˜æ²¡æœ‰åšè¿‡é¢˜ç›®ï¼Œå…ˆå»ç»ƒä¹ å§ï¼" << endl; return; }
      int idx = 0;
      int key = -1;
      while (key != 0)
      {
-         cout << "\n----- µÚ " << idx + 1 << " Ìâ / ¹² " << bank.getCount() << " Ìâ -----" << endl;
+         cout << "\n----- ç¬¬ " << idx + 1 << " é¢˜ / å…± " << bank.getCount() << " é¢˜ -----" << endl;
          bank.getRecord(idx).showRecord();
-         cout << "[1] ÉÏÒ»Ìâ   [2] ÏÂÒ»Ìâ   [0] ·µ»ØÖ÷²Ëµ¥£º";
-         if (!(cin >> key)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§¡£" << endl; key = -1; continue; }
+         cout << "[1] ä¸Šä¸€é¢˜   [2] ä¸‹ä¸€é¢˜   [0] è¿”å›ä¸»èœå•ï¼š";
+         if (!(cin >> key)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; key = -1; continue; }
          if (key == 1)
          {
              if (idx > 0) idx--;
-             else cout << "ÒÑ¾­ÊÇµÚÒ»ÌâÀ²£¡" << endl;
+             else cout << "å·²ç»æ˜¯ç¬¬ä¸€é¢˜å•¦ï¼" << endl;
          }
          else if (key == 2)
          {
              if (idx < bank.getCount() - 1) idx++;
-             else cout << "ÒÑ¾­ÊÇ×îºóÒ»ÌâÀ²£¡" << endl;
+             else cout << "å·²ç»æ˜¯æœ€åä¸€é¢˜å•¦ï¼" << endl;
          }
-         else if (key != 0) cout << "ÊäÈëÎŞĞ§£¬ÇëÊäÈë 0¡¢1 »ò 2¡£" << endl;
+         else if (key != 0) cout << "è¾“å…¥æ— æ•ˆï¼Œè¯·è¾“å…¥ 0ã€1 æˆ– 2ã€‚" << endl;
      }
  }
- void doSave(QuizBank& bank)
+ // ==================== èœå• 12ï¼šæ’è¡Œæ¦œ ====================
+ void doRankMenu(UserManager& um, const string& user)
  {
-     saveAllRecord(bank);
-     cout << "ÒÑ±£´æ " << bank.getCount() << " Ìõ×÷´ğ¼ÇÂ¼µ½ record.txt¡£" << endl;
+     int k;
+     cout << "1.æ­£ç¡®ç‡æ’è¡Œæ¦œ  2.å¹³å‡ç”¨æ—¶æ’è¡Œæ¦œ  0.è¿”å› ï¼š";
+     if (!(cin >> k)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆã€‚" << endl; return; }
+     if (k == 1) um.showAccuracyRank();
+     else if (k == 2) um.showTimeRank();
+     else if (k != 0) cout << "è¾“å…¥æ— æ•ˆã€‚" << endl;
+     (void)user;
  }
- void doLoad(QuizBank& bank)
+ // ==================== ç™»å½•ç•Œé¢ï¼ˆæ‰©å±•éœ€æ±‚ 1ï¼‰====================
+ int loginMenu(UserManager& um, string& user)
  {
-     bank.clearAll();
-     loadAllRecord(bank);
-     cout << "ÀúÊ·¼ÇÂ¼¶ÁÈ¡Íê³É£¬¹² " << bank.getCount() << " Ìõ¡£" << endl;
-     bank.showAll();
+     int c;
+     cout << "\n========== ç”¨æˆ·ç™»å½• ==========" << endl;
+     cout << "1.æ³¨å†Œ  2.ç™»å½•  0.é€€å‡ºç¨‹åº ï¼š";
+     if (!(cin >> c)) { cin.clear(); cin.ignore(1000, '\n'); return -1; }
+     if (c == 0) return 0;
+     if (c == 1)
+     {
+         string nm, pw;
+         cout << "è¯·è¾“å…¥ç”¨æˆ·åï¼ˆè‹±æ–‡æˆ–æ•°å­—ï¼Œä¸å¸¦ç©ºæ ¼ï¼‰ï¼š";
+         cin >> nm;
+         cout << "è¯·è¾“å…¥å¯†ç ï¼š";
+         cin >> pw;
+         int r = um.registerUser(nm, pw);
+         if (r == -2) cout << "ç”¨æˆ·åå·²å­˜åœ¨ï¼Œæ¢ä¸€ä¸ªå§ã€‚" << endl;
+         else if (r == -1) cout << "ç”¨æˆ·åæˆ–å¯†ç ä¸èƒ½ä¸ºç©ºã€‚" << endl;
+         else cout << "æ³¨å†ŒæˆåŠŸï¼è¯·é‡æ–°ç™»å½•ã€‚" << endl;
+         return -1;                                   // å›åˆ°ç™»å½•ç•Œé¢
+     }
+     if (c == 2)
+     {
+         string nm, pw;
+         cout << "è¯·è¾“å…¥ç”¨æˆ·åï¼š";
+         cin >> nm;
+         cout << "è¯·è¾“å…¥å¯†ç ï¼š";
+         cin >> pw;
+         int r = um.loginUser(nm, pw);
+         if (r == -1) { cout << "ç”¨æˆ·ä¸å­˜åœ¨ï¼Œè¯·å…ˆæ³¨å†Œã€‚" << endl; return -1; }
+         if (r == -2) { cout << "å¯†ç ä¸æ­£ç¡®ã€‚" << endl; return -1; }
+         user = um.getUser(r).getName();
+         cout << "\næ¬¢è¿å›æ¥ï¼Œ" << user << "ï¼" << endl;
+         return 1;
+     }
+     cout << "è¾“å…¥æ— æ•ˆã€‚" << endl;
+     return -1;
  }
+ // ==================== ä¸»å‡½æ•° ====================
  int main()
  {
      srand((unsigned)time(0));
-     QuizBank bank("Ğ¡Ñ§Éú¼¸ºÎÌâ¿â");
-     int startIdx = 0;
-     bank.loadManualFromFile("manual.txt");
-     loadAllRecord(bank);
-     int choice = -1;
-     while (choice != 0)
+     UserManager um("users.txt");
+     um.loadFromFile();                               // è¯»å…¥æ‰€æœ‰è´¦å·ä¸ç»Ÿè®¡
+     while (1)
      {
-         cout << "\n~~~~~~~~~~ ¼¸ºÎÍ¼ĞÎÌâ¿âÖ÷²Ëµ¥ ~~~~~~~~~~" << endl;
-         cout << "1.¿ªÊ¼´ğÌâÁ·Ï°£¨Ëæ»ú³öÌâ£©" << endl;
-         cout << "2.Ìí¼Ó×Ô¶¨ÒåÌâÄ¿¡¾×Ô¶¯Ìí¼Óµ½ÊÖ¶¯Ìâ¿â¡¿" << endl;
-         cout << "3.É¾³ıÌâÄ¿¡¾ÊÖ¶¯Ìâ¿â/×÷´ğ¼ÇÂ¼¡¿" << endl;
-         cout << "4.²éÕÒÌâÄ¿¡¾ÊÖ¶¯Ìâ¿â/×÷´ğ¼ÇÂ¼¡¿" << endl;
-         cout << "5.ÏÔÊ¾ËùÓĞÊÖ¶¯Ìâ¿â" << endl;
-         cout << "6.·ÖÊıÍ³¼Æ" << endl;
-         cout << "7.»Ø¿´±¾´Î×÷´ğµÄ¼ÇÂ¼" << endl;
-         cout << "8.ÖğÌâä¯ÀÀ£¨¿É¿´ÉÏÒ»Ìâ¡¢ÏÂÒ»Ìâ£©" << endl;
-         cout << "9.²é¿´×Ô¼ºµÄ´íÌâ" << endl;
-         cout << "10.±£´æ×ö´ğ¼ÇÂ¼µ½ÎÄ¼ş£¨record.txt£©" << endl;
-         cout << "11.´ÓÎÄ¼ş£¨record.txt£©¶ÁÈ¡ÀúÊ·×öÌâ¼ÇÂ¼" << endl;
-         cout << "0.ÍË³öÏµÍ³" << endl;
-         cout << "ÇëÊäÈë²Ëµ¥Ñ¡Ôñ£º";
-         if (!(cin >> choice)) { cin.clear(); cin.ignore(1000, '\n'); cout << "ÊäÈëÎŞĞ§£¬ÇëÊäÈëÊı×Ö¡£" << endl; continue; }
-         if (choice == 1) { startIdx = bank.getCount(); doPractice(bank); }
-         else if (choice == 2) doAddManual(bank);
-         else if (choice == 3) doRemove(bank);
-         else if (choice == 4) doFind(bank);
-         else if (choice == 5) bank.showManualAll();
-         else if (choice == 6) doStat(bank);
-         else if (choice == 7) doShowThisRound(bank, startIdx);
-         else if (choice == 8) doBrowse(bank);
-         else if (choice == 9) bank.showWrong();
-         else if (choice == 10) doSave(bank);
-         else if (choice == 11) doLoad(bank);
-         else if (choice == 0)
+         string user;
+         int st = -1;
+         while (st == -1) st = loginMenu(um, user);   // åå¤ç™»å½•ï¼Œç›´åˆ°æˆåŠŸæˆ–é€€å‡º
+         if (st == 0) { cout << "æ„Ÿè°¢ä½¿ç”¨ï¼Œå†è§ï¼" << endl; break; }
+         QuizBank bank("å°å­¦ç”Ÿå‡ ä½•é¢˜åº“");
+         int startIdx = 0;
+         bank.clearAll();
+         loadAllRecord(bank, recordFileOf(user));      // åªåŠ è½½å½“å‰ç”¨æˆ·çš„è®°å½•
+         bank.loadManualFromFile(manualFileOf(user));  // åªåŠ è½½å½“å‰ç”¨æˆ·çš„æ‰‹åŠ¨é¢˜åº“
+         cout << "å·²è¯»å–ä½ çš„å†å²è®°å½• " << bank.getCount() << " æ¡ã€‚";
+         int choice = -1;
+         while (choice != 0)
          {
-             saveAllRecord(bank);
-             bank.saveManualToFile("manual.txt");
-             cout << "×÷´ğ¼ÇÂ¼ºÍÊÖ¶¯Ìâ¿âÒÑ±£´æ£¬¸ĞĞ»Ê¹ÓÃ£¬ÔÙ¼û£¡" << endl;
+             cout << "\n~~~~~~~~~~ å‡ ä½•å›¾å½¢é¢˜åº“ä¸»èœå• ~~~~~~~~~~" << endl;
+             cout << "1.å¼€å§‹ç­”é¢˜ç»ƒä¹ ï¼ˆéšæœºå‡ºé¢˜ï¼Œè‡ªåŠ¨è®¡æ—¶ï¼‰" << endl;
+             cout << "2.æ·»åŠ è‡ªå®šä¹‰é¢˜ç›®ã€è‡ªåŠ¨æ·»åŠ åˆ°æ‰‹åŠ¨é¢˜åº“ã€‘" << endl;
+             cout << "3.åˆ é™¤é¢˜ç›®ã€æ‰‹åŠ¨é¢˜åº“/ä½œç­”è®°å½•ã€‘" << endl;
+             cout << "4.æŸ¥æ‰¾é¢˜ç›®ã€æ‰‹åŠ¨é¢˜åº“/ä½œç­”è®°å½•ã€‘" << endl;
+             cout << "5.æ˜¾ç¤ºæ‰€æœ‰æ‰‹åŠ¨é¢˜åº“" << endl;
+             cout << "6.åˆ†æ•°ç»Ÿè®¡ï¼ˆå«æ­£ç¡®ç‡ã€ç”¨æ—¶ï¼‰" << endl;
+             cout << "7.å›çœ‹æœ¬æ¬¡ä½œç­”çš„è®°å½•" << endl;
+             cout << "8.é€é¢˜æµè§ˆï¼ˆå¯çœ‹ä¸Šä¸€é¢˜ã€ä¸‹ä¸€é¢˜ï¼‰" << endl;
+             cout << "9.æŸ¥çœ‹è‡ªå·±çš„é”™é¢˜" << endl;
+             cout << "10.ä¿å­˜åšç­”è®°å½•åˆ°æ–‡ä»¶" << endl;
+             cout << "11.ä»æ–‡ä»¶è¯»å–å†å²åšé¢˜è®°å½•" << endl;
+             cout << "12.æŸ¥çœ‹æ’è¡Œæ¦œï¼ˆæ­£ç¡®ç‡ / ç”¨æ—¶ï¼‰" << endl;
+             cout << "13.æŸ¥çœ‹æˆ‘çš„æ’åä¸ç»Ÿè®¡" << endl;
+             cout << "0.æ³¨é”€å½“å‰ç”¨æˆ·ï¼ˆè¿”å›ç™»å½•ç•Œé¢ï¼‰" << endl;
+             cout << "è¯·è¾“å…¥èœå•é€‰æ‹©ï¼š";
+             if (!(cin >> choice)) { cin.clear(); cin.ignore(1000, '\n'); cout << "è¾“å…¥æ— æ•ˆï¼Œè¯·è¾“å…¥æ•°å­—ã€‚" << endl; continue; }
+             if (choice == 1) { startIdx = bank.getCount(); doPractice(bank, um, user); }
+             else if (choice == 2) doAddManual(bank, user);
+             else if (choice == 3) doRemove(bank, user);
+             else if (choice == 4) doFind(bank);
+             else if (choice == 5) bank.showManualAll();
+             else if (choice == 6) doStat(bank);
+             else if (choice == 7) doShowThisRound(bank, startIdx);
+             else if (choice == 8) doBrowse(bank);
+             else if (choice == 9) bank.showWrong();
+             else if (choice == 10)
+             {
+                 saveAllRecord(bank, recordFileOf(user));
+                 bank.saveManualToFile(manualFileOf(user));
+                 cout << "å·²ä¿å­˜ " << bank.getCount() << " æ¡è®°å½•åˆ° " << recordFileOf(user) << endl;
+             }
+             else if (choice == 11)
+             {
+                 bank.clearAll();
+                 loadAllRecord(bank, recordFileOf(user));
+                 cout << "å†å²è®°å½•è¯»å–å®Œæˆï¼Œå…± " << bank.getCount() << " æ¡ã€‚" << endl;
+                 bank.showAll();
+             }
+             else if (choice == 12) doRankMenu(um, user);
+             else if (choice == 13) um.showMyRank(user);
+             else if (choice == 0)
+             {
+                 saveAllRecord(bank, recordFileOf(user));      // æ³¨é”€å‰ä¿å­˜ï¼Œä¸‹æ¬¡ç™»å½•è¿˜åœ¨
+                 bank.saveManualToFile(manualFileOf(user));
+                 cout << user << " çš„è®°å½•ä¸æ‰‹åŠ¨é¢˜åº“å·²ä¿å­˜ã€‚" << endl;
+             }
+             else cout << "è¾“å…¥æ— æ•ˆï¼Œè¯·è¾“å…¥ 0-13ã€‚" << endl;
          }
-         else cout << "ÊäÈëÎŞĞ§£¬ÇëÊäÈë 0-11¡£" << endl;
      }
      return 0;
  }
